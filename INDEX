@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#F0F0EC;--card:#fff;--ink:#17191D;--mid:#71767F;--line:#DCDDD8;
-  --hi:#E8A33D;--hi2:#B0730F;--gr:#2C7A5A;
+  --hi:#E8A33D;--hi2:#B0730F;--gr:#2C7A5A;--rd:#B3261E;
   --m:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -22,9 +22,8 @@ body{background:var(--bg);color:var(--ink);
   padding-bottom:env(safe-area-inset-bottom)}
 .wrap{max-width:440px;margin:0 auto;padding:16px 16px 28px}
 .lab{font-family:var(--m);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
-
-.viewbar{background:var(--ink);color:#fff;font-family:var(--m);font-size:10px;letter-spacing:.14em;
-  text-transform:uppercase;padding:9px 16px;text-align:center}
+.hide{display:none !important}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 .top{display:flex;align-items:center;gap:9px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .top input{font-family:var(--m);font-size:12px;border:1px solid var(--line);background:var(--card);
@@ -44,7 +43,7 @@ body{background:var(--bg);color:var(--ink);
   border:none;background:none;padding:2px 4px;cursor:pointer}
 .of:hover{color:var(--ink)}
 .over{font-family:var(--m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gr);height:11px}
-.over.cap{color:#B3261E}
+.over.cap{color:var(--rd)}
 
 .go{display:block;width:100%;margin-top:24px;font-family:var(--m);font-size:13px;letter-spacing:.18em;
   text-transform:uppercase;padding:18px;border:none;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
@@ -52,6 +51,18 @@ body{background:var(--bg);color:var(--ink);
 .go:hover{opacity:.9}
 .go:disabled{opacity:.35;cursor:not-allowed}
 .go.small{width:auto;margin:0;padding:11px 16px;font-size:11px;letter-spacing:.12em}
+.go.locked{background:none;border:1px dashed var(--line);color:var(--mid)}
+
+/* code entry */
+.pin{margin-top:24px;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.pin .t{font-family:var(--m);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);margin-bottom:12px}
+.pin .r{display:flex;gap:8px}
+.pin input{flex:1;font-family:var(--m);font-size:22px;letter-spacing:.34em;text-align:center;
+  border:1px solid var(--line);border-radius:6px;padding:13px 10px;color:var(--ink);background:var(--bg);width:100%}
+.pin button{font-family:var(--m);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:0 20px;border:none;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
+.pin .m{font-family:var(--m);font-size:11px;margin-top:11px;min-height:15px;color:var(--rd)}
+.pin .m.ok{color:var(--gr)}
 
 .cal{padding:26px 0 20px;margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .ch{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;
@@ -62,12 +73,12 @@ body{background:var(--bg);color:var(--ink);
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dow span{font-family:var(--m);font-size:9px;color:var(--mid);text-align:center;padding-bottom:5px}
 .day{aspect-ratio:1;border:1px solid var(--line);border-radius:5px;background:var(--card);
-  display:flex;align-items:center;justify-content:center;padding:0;position:relative;overflow:hidden;cursor:pointer}
+  display:flex;align-items:center;justify-content:center;padding:0;position:relative;overflow:hidden}
 .day .n{font-family:var(--m);font-size:11px;color:var(--mid);position:relative;z-index:1}
 .day .f{position:absolute;left:0;right:0;bottom:0;background:rgba(232,163,61,.45)}
 .day.today{border:2px solid var(--ink)}
 .day.testday{border:2px dashed var(--gr)}
-.day.blank{border:none;background:none;cursor:default}
+.day.blank{border:none;background:none}
 .day.g{background:#2C7A5A;border-color:#215B43}
 .day.y{background:#E3C23C;border-color:#B3950F}
 .day.b{background:#9CC6E0;border-color:#6EA3C4}
@@ -107,35 +118,30 @@ body{background:var(--bg);color:var(--ink);
 .srow .s{font-size:17px;font-weight:700;min-width:34px}
 .srow .d{color:var(--mid);flex:1}
 .srow .dl{font-size:11px}
-.up{color:var(--gr)}.dn{color:#B3261E}.fl{color:var(--mid)}
+.up{color:var(--gr)}.dn{color:var(--rd)}.fl{color:var(--mid)}
 .x{border:none;background:none;color:#B7BAC0;cursor:pointer;font-family:var(--m);font-size:14px}
-.x:hover{color:#B3261E}
+.x:hover{color:var(--rd)}
 .none{font-family:var(--m);font-size:11px;color:var(--mid);text-align:center;padding:14px 0}
 
-.foot{display:flex;align-items:center;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.foot{display:flex;align-items:center;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--gr);flex:none}
-.dot.bad{background:#B3261E}.dot.wait{background:#C9A227}
+.dot.bad{background:var(--rd)}.dot.wait{background:#C9A227}
 .status{font-family:var(--m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
-.status.bad{color:#B3261E;font-weight:700}
-.share{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:5px;
-  padding:8px 13px;cursor:pointer;font-family:var(--m);font-size:10px;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink)}
-.share:hover{border-color:var(--mid)}
-.hide{display:none !important}
-button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.status.bad{color:var(--rd);font-weight:700}
+.fbtn{margin-left:auto;border:none;background:none;color:var(--mid);text-decoration:underline;cursor:pointer;
+  font-family:var(--m);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 2px}
+.fbtn:hover{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#arc,.bar>div,.chev{transition:none}}
 </style>
 </head>
 <body>
 
-<div class="viewbar hide" id="viewbar">Viewing someone's progress — read only</div>
-
 <div class="wrap">
 
   <div class="top">
     <span class="lab">Test day</span>
-    <input type="date" id="test-date">
-    <span class="fixed hide" id="test-date-fixed"></span>
+    <input type="date" id="test-date" class="hide">
+    <span class="fixed" id="test-date-fixed">—</span>
     <span class="out"><b id="days-out">—</b> days left</span>
   </div>
 
@@ -153,7 +159,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
     </div>
   </section>
 
-  <button class="go" id="go">Start</button>
+  <button class="go hide" id="go">Start</button>
+
+  <div class="pin" id="pin">
+    <div class="t">Enter code to edit</div>
+    <div class="r">
+      <input id="pin-in" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="——————"
+             autocomplete="off" autocorrect="off" spellcheck="false">
+      <button id="pin-go">Unlock</button>
+    </div>
+    <div class="m" id="pin-msg"></div>
+  </div>
 
   <section class="cal">
     <div class="ch"><button class="nav" id="prev">‹</button><span id="month">—</span><button class="nav" id="next">›</button></div>
@@ -170,7 +186,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 
   <section class="score">
     <div class="sh"><span class="lab">Practice test</span><span class="gap" id="gap">180 goal</span></div>
-    <div class="row" id="score-form">
+    <div class="row hide" id="score-form">
       <input type="number" id="score-in" min="120" max="180" placeholder="Score">
       <input type="date" id="score-date">
       <button class="go small" id="log">Log</button>
@@ -184,8 +200,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 
   <footer class="foot">
     <span class="dot" id="dot"></span>
-    <span class="status" id="status">connecting…</span>
-    <button class="share" id="share">Share link</button>
+    <span class="status" id="status">loading…</span>
+    <button class="fbtn hide" id="lock">Lock</button>
   </footer>
 
 </div>
@@ -194,41 +210,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 (function(){
 'use strict';
 
-/* ══════════ config ══════════ */
 var SUPA='https://wtetwfzcmbzwsxavikpi.supabase.co';
 var ANON='sb_publishable_JRPvcd2QmM88SpjjTACPlA_IoLVYWtA';
-var GOAL=1264*3600, CAP=10*3600, C=552.92;
+var GOAL=1264*3600, CAP=10*3600, C=552.92, CODEKEY='lsat_code', CACHE='lsat_cache';
 
-/* ══════════ identity from the URL ══════════
-   #id          → view only
-   #id.writekey → owner. The hash never leaves the browser. */
-var ID=null, WKEY=null, OWNER=false;
+var $=function(i){return document.getElementById(i)};
+var CODE=null;                    // set once unlocked
+var loaded=false, openList=false, edited={};
 
-function rand(n){
-  var abc='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', o='';
-  var a=new Uint8Array(n);
-  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
-  else for(var j=0;j<n;j++)a[j]=Math.floor(Math.random()*256);
-  for(var i=0;i<n;i++)o+=abc.charAt(a[i]%abc.length);
-  return o;
-}
-(function identity(){
-  var h=(location.hash||'').replace(/^#/,'');
-  if(h){
-    var p=h.split('.');
-    if(/^[a-zA-Z0-9]{8,40}$/.test(p[0])){
-      ID=p[0]; WKEY=p[1]||null; OWNER=!!WKEY; return;
-    }
-  }
-  ID=rand(14); WKEY=rand(28); OWNER=true;
-  try{history.replaceState(null,'','#'+ID+'.'+WKEY)}catch(e){location.hash=ID+'.'+WKEY}
-})();
-
-/* ══════════ state ══════════ */
 function blank(){return {days:{},scores:[],testDate:'2027-06-07',target:4*3600,since:null,rev:0}}
 var D=blank(), view=new Date(); view.setDate(1);
-var openList=false, edited={}, loaded=false;
-var $=function(i){return document.getElementById(i)};
+function can(){return !!CODE}
 
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function pd(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
@@ -241,127 +233,90 @@ function TARGET(){return D.target||4*3600}
 function run(){return D.since?Math.max(0,Math.floor((Date.now()-D.since)/1000)):0}
 function sec(k){return (D.days[k]||0)+(k===TK()?run():0)}
 function total(){var t=run();for(var k in D.days)t+=D.days[k];return t}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 
-/* ══════════ merge: additive, never destructive ══════════ */
 function merge(a,b){
   if(!a)return b?merge(blank(),b):blank();
   if(!b)return a;
-  var hi=(b.rev||0)>(a.rev||0)?b:a;
-  var out=blank();
+  var hi=(b.rev||0)>(a.rev||0)?b:a, out=blank();
   out.days=Object.assign({},a.days||{});
   var bd=b.days||{};
-  for(var k in bd){
-    if(edited[k])continue;                    // deliberate local correction wins
-    out.days[k]=Math.max(out.days[k]||0,bd[k]||0);
-  }
-  var seen={},list=[];
-  (a.scores||[]).concat(b.scores||[]).forEach(function(s){
-    if(s&&s.id!=null&&!seen[s.id]){seen[s.id]=1;list.push(s)}
-  });
-  out.scores=list;
+  for(var k in bd){ if(edited[k])continue; out.days[k]=Math.max(out.days[k]||0,bd[k]||0) }
+  var seen={},arr=[];
+  (a.scores||[]).concat(b.scores||[]).forEach(function(s){ if(s&&s.id!=null&&!seen[s.id]){seen[s.id]=1;arr.push(s)} });
+  out.scores=arr;
   out.testDate=hi.testDate||a.testDate||b.testDate;
   out.target=hi.target||a.target||b.target;
-  out.since=a.since!==undefined&&a.since!==null?a.since:b.since;
+  out.since=(a.since!==undefined&&a.since!==null)?a.since:b.since;
   out.rev=Math.max(a.rev||0,b.rev||0);
   return out;
 }
 
-/* ══════════ local cache (instant, offline) ══════════ */
-var LK='lsat_cache_'+ID, mem={};
-function lput(v){try{localStorage.setItem(LK,v)}catch(e){mem[LK]=v}}
-function lget(){try{var v=localStorage.getItem(LK);return v!=null?v:(mem[LK]||null)}catch(e){return mem[LK]||null}}
-
-/* ══════════ remote (Supabase) ══════════ */
 function rpc(fn,body,ms){
   var ctl=window.AbortController?new AbortController():null;
-  var t=setTimeout(function(){ctl&&ctl.abort()},ms||9000);
+  var t=setTimeout(function(){ctl&&ctl.abort()},ms||11000);
   return fetch(SUPA+'/rest/v1/rpc/'+fn,{
     method:'POST',
     headers:{'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json'},
-    body:JSON.stringify(body),
+    body:JSON.stringify(body||{}),
     signal:ctl?ctl.signal:undefined
   }).then(function(r){
     clearTimeout(t);
-    if(!r.ok)return r.text().then(function(x){throw new Error(r.status+' '+x)});
-    return r.json();
+    return r.text().then(function(txt){
+      var j=null; try{j=txt?JSON.parse(txt):null}catch(e){}
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return j;
+    });
   });
 }
-function pull(){return rpc('lsat_get',{p_id:ID}).then(function(j){return j||null})}
-function push(data){return rpc('lsat_save',{p_id:ID,p_key:WKEY,p_data:data}).then(function(ok){
-  if(ok===false)throw new Error('write key rejected');
-  return true;
-})}
+var readAll=function(){return rpc('tracker_read')};
+var writeAll=function(){return rpc('tracker_write',{p_code:CODE,p_data:D})};
+var checkCode=function(c){return rpc('tracker_check',{p_code:c})};
 
-/* ══════════ saving ══════════ */
-var deb=null, busy=false, again=false, retryT=null;
-
+var deb=null,busy=false,again=false,retryT=null;
 function save(){
-  if(!OWNER||!loaded)return;
+  if(!can()||!loaded)return;
   D.rev=(D.rev||0)+1;
-  lput(JSON.stringify(D));                    // local first: instant and always works
+  ls(CACHE,JSON.stringify(D));
   flag('saving…','wait');
   clearTimeout(deb);
   deb=setTimeout(function(){sync(0)},700);
 }
-function saveNow(){if(OWNER&&loaded){lput(JSON.stringify(D));clearTimeout(deb);sync(0)}}
-
+function saveNow(){if(can()&&loaded){ls(CACHE,JSON.stringify(D));clearTimeout(deb);sync(0)}}
 function sync(n){
   if(busy){again=true;return}
   busy=true;
-  pull().then(function(remote){
-    D=merge(D,remote);                        // fold in anything the other device added
-    return push(D);
-  }).then(function(){
+  readAll().then(function(remote){
+    D=merge(D,remote);
+    return writeAll();
+  }).then(function(ok){
     busy=false;
-    flag('saved '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),'ok');
+    if(ok===false){ CODE=null; lsDel(CODEKEY); paintMode(); flag('code rejected','bad'); return }
+    flag('saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),'ok');
     if(again){again=false;sync(0)}
   }).catch(function(){
     busy=false;
     if(n<4){setTimeout(function(){sync(n+1)},600*Math.pow(2,n));return}
     flag('offline — saved on this device','wait');
     clearTimeout(retryT);
-    retryT=setTimeout(function(){sync(0)},20000);   // keeps trying forever
+    retryT=setTimeout(function(){sync(0)},20000);
   });
 }
-
 function flag(t,kind){
   var e=$('status'),d=$('dot');
+  if(!e)return;
   e.textContent=t;
   e.className='status'+(kind==='bad'?' bad':'');
   d.className='dot'+(kind==='bad'?' bad':kind==='wait'?' wait':'');
 }
 
-/* ══════════ load ══════════ */
-function load(){
-  var cached=null;
-  try{var raw=lget(); if(raw)cached=JSON.parse(raw)}catch(e){}
-  if(cached)D=merge(blank(),cached);
-  render();
-
-  return pull().then(function(remote){
-    if(remote&&(remote.days||remote.scores))D=merge(D,remote);
-    loaded=true;
-    lput(JSON.stringify(D));
-    render();
-    flag(OWNER?'synced · '+Object.keys(D.days).length+' days on record':'live · read only','ok');
-  }).catch(function(){
-    loaded=true;
-    render();
-    flag(cached?'offline — showing this device':'could not reach the database','bad');
-    setTimeout(function(){pull().then(function(r){
-      if(r){D=merge(D,r);render();flag('synced','ok')}
-    }).catch(function(){})},15000);
-  });
-}
-
-/* ══════════ clock ══════════ */
 function bank(){
   if(!D.since)return;
   var k=iso(new Date(D.since));
   D.days[k]=Math.min((D.days[k]||0)+run(),CAP);
   D.since=null;
 }
-
 function streak(){
   var c=new Date();
   if(!sec(iso(c)))c=addD(c,-1);
@@ -369,7 +324,6 @@ function streak(){
   while(sec(iso(c))){n++;c=addD(c,-1)}
   return n;
 }
-
 function updateTotal(){
   var t=total();
   $('all').textContent=hms2(t);
@@ -377,23 +331,19 @@ function updateTotal(){
   $('fill').style.width=Math.min(t/GOAL*100,100).toFixed(2)+'%';
   $('remain').textContent=t>=GOAL?'goal reached':hm(GOAL-t)+' to go';
 }
-
 function tick(){
   var s=sec(TK());
-  if(s>=CAP&&D.since){bank();save();s=sec(TK())}
-
+  if(s>=CAP&&D.since&&can()){bank();save();s=sec(TK())}
   $('time').textContent=hms(s);
   $('time').className='time'+(D.since?' on':'')+(s>=TARGET()?' met':'');
   $('arc').setAttribute('stroke-dashoffset',C*(1-Math.min(s/TARGET(),1)));
   $('arc').setAttribute('stroke',s>=TARGET()?'#2C7A5A':'#E8A33D');
   $('of').textContent='goal: '+(TARGET()/3600).toFixed(1).replace(/\.0$/,'')+' hours';
-
   var o=$('over');
   if(s>=CAP){o.textContent='10h cap reached';o.className='over cap'}
   else if(s>TARGET()){o.textContent=hm(s-TARGET())+' past goal';o.className='over'}
   else{o.textContent='';o.className='over'}
-
-  if(OWNER){
+  if(can()){
     var capped=s>=CAP;
     $('go').disabled=capped;
     $('go').textContent=capped?'Done for today':(D.since?'Stop':'Start');
@@ -402,11 +352,20 @@ function tick(){
   updateTotal();
 }
 
-/* ══════════ render ══════════ */
+function paintMode(){
+  var on=can();
+  $('go').classList.toggle('hide',!on);
+  $('score-form').classList.toggle('hide',!on);
+  $('pin').classList.toggle('hide',on);
+  $('lock').classList.toggle('hide',!on);
+  $('test-date').classList.toggle('hide',!on);
+  $('test-date-fixed').classList.toggle('hide',on);
+  $('of').style.cursor=on?'pointer':'default';
+}
+
 function render(){
   tick();
-
-  if(OWNER)$('test-date').value=D.testDate;
+  if(can())$('test-date').value=D.testDate;
   else $('test-date-fixed').textContent=pd(D.testDate).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
   $('days-out').textContent=Math.max(0,Math.ceil((pd(D.testDate)-new Date().setHours(0,0,0,0))/864e5));
 
@@ -414,22 +373,20 @@ function render(){
   var g=$('grid');g.innerHTML='';
   var lead=(new Date(view.getFullYear(),view.getMonth(),1).getDay()+6)%7;
   var dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
-  var keys=Object.keys(D.days).sort();
-  var begin=keys.length?keys[0]:TK();
-  var i,b;
+  var keys=Object.keys(D.days).sort(), begin=keys.length?keys[0]:TK(), i,b;
   for(i=0;i<lead;i++){b=document.createElement('div');b.className='day blank';g.appendChild(b)}
   for(i=1;i<=dim;i++){
     var k=iso(new Date(view.getFullYear(),view.getMonth(),i)), s=sec(k);
-    var el=document.createElement(OWNER?'button':'div');
-    var cls='day';
+    var el=document.createElement(can()?'button':'div'), cls='day';
     if(k<TK()&&k>=begin)cls+=s>=TARGET()?' g':s>=2.5*3600?' y':s>0?' b':' r';
     if(k===TK())cls+=' today';
     if(k===D.testDate)cls+=' testday';
     el.className=cls;
+    if(can())el.style.cursor='pointer';
     el.innerHTML=(k===TK()&&s>0?'<span class="f" style="height:'+(Math.min(s/TARGET(),1)*100).toFixed(0)+'%"></span>':'')
                  +'<span class="n">'+i+'</span>';
     el.title=k+' — '+(s?hm(s):'nothing logged');
-    if(OWNER)el.onclick=(function(key){return function(){edit(key)}})(k);
+    if(can())el.onclick=(function(key){return function(){edit(key)}})(k);
     g.appendChild(el);
   }
   $('streak').textContent=streak();
@@ -437,7 +394,7 @@ function render(){
   var sorted=(D.scores||[]).slice().sort(function(a,b){return a.date<b.date?-1:1});
   var best=sorted.length?Math.max.apply(null,sorted.map(function(x){return x.score})):null;
   $('gap').textContent=best?(180-best)+' points to 180':'180 goal';
-  if(OWNER&&!$('score-date').value)$('score-date').value=TK();
+  if(can()&&!$('score-date').value)$('score-date').value=TK();
 
   var last=sorted[sorted.length-1], prev=sorted[sorted.length-2];
   $('latest').textContent=last?last.score:'—';
@@ -450,17 +407,16 @@ function render(){
   L.innerHTML='';
   L.className=openList?'':'closed';
   $('chev').className='chev'+(openList?' open':'');
-  if(!sorted.length){L.innerHTML='<div class="none">'+(OWNER?'One full test a week.':'No tests logged yet.')+'</div>';return}
-
+  if(!sorted.length){L.innerHTML='<div class="none">'+(can()?'One full test a week.':'No tests logged yet.')+'</div>';return}
   sorted.slice().reverse().forEach(function(s,idx){
     var p=sorted[sorted.length-2-idx], dl=p?s.score-p.score:null;
     var r=document.createElement('div');r.className='srow';
-    r.innerHTML='<span class="s"></span><span class="d"></span><span class="dl"></span>'+(OWNER?'<button class="x">×</button>':'');
+    r.innerHTML='<span class="s"></span><span class="d"></span><span class="dl"></span>'+(can()?'<button class="x">×</button>':'');
     r.children[0].textContent=s.score;
     r.children[1].textContent=pd(s.date).toLocaleDateString(undefined,{month:'short',day:'numeric'});
     r.children[2].textContent=dl===null?'':(dl>0?'+'+dl:dl);
     r.children[2].className='dl '+(dl>0?'up':dl<0?'dn':'fl');
-    if(OWNER)r.children[3].onclick=function(){
+    if(can())r.children[3].onclick=function(){
       if(!confirm('Delete the '+s.score+' from '+s.date+'?'))return;
       D.scores=D.scores.filter(function(x){return x.id!==s.id});save();render();
     };
@@ -469,6 +425,7 @@ function render(){
 }
 
 function edit(k){
+  if(!can())return;
   var cur=((D.days[k]||0)/3600).toFixed(2).replace(/\.?0+$/,'');
   var v=prompt('Hours on '+k+'   (0 to clear, 10 max)',cur||'0');
   if(v===null)return;
@@ -478,59 +435,81 @@ function edit(k){
   save();render();
 }
 
-/* ══════════ events ══════════ */
+/* ── code entry ── */
+function pinMsg(t,ok){var m=$('pin-msg');m.textContent=t;m.className='m'+(ok?' ok':'')}
+function unlock(code){
+  pinMsg('Checking…');
+  return checkCode(code).then(function(ok){
+    if(!ok){pinMsg('Wrong code.');return false}
+    CODE=code; ls(CODEKEY,code);
+    pinMsg('');
+    $('pin-in').value='';
+    paintMode(); render();
+    flag('unlocked — you can edit','ok');
+    return true;
+  }).catch(function(){pinMsg('Could not reach the server.');return false});
+}
+$('pin-go').onclick=function(){
+  var v=($('pin-in').value||'').trim();
+  if(v.length<4){pinMsg('Enter the code.');return}
+  unlock(v);
+};
+$('pin-in').onkeydown=function(e){if(e.key==='Enter')$('pin-go').click()};
+$('lock').onclick=function(){
+  CODE=null; lsDel(CODEKEY); paintMode(); render(); flag('locked · read only','ok');
+};
+
+/* ── wiring ── */
 $('toggle').onclick=function(){openList=!openList;render()};
 $('prev').onclick=function(){view.setMonth(view.getMonth()-1);render()};
 $('next').onclick=function(){view.setMonth(view.getMonth()+1);render()};
-
-$('share').onclick=function(){
-  var link=location.origin+location.pathname+'#'+ID;   // id only — no write key
-  function done(){$('share').textContent='Copied';setTimeout(function(){$('share').textContent='Share link'},2000)}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(link).then(done,function(){prompt('View-only link:',link)});
-  }else prompt('View-only link:',link);
+$('go').onclick=function(){if(!can())return;if(D.since)bank();else D.since=Date.now();save();render()};
+$('of').onclick=function(){
+  if(!can())return;
+  var v=prompt('Daily hour target',(TARGET()/3600).toString());
+  if(v===null)return;
+  var n=parseFloat(v); if(isNaN(n)||n<=0||n>24)return;
+  D.target=Math.round(n*3600);save();render();
 };
+$('test-date').onchange=function(){if(!can())return;D.testDate=this.value;save();render()};
+$('log').onclick=function(){
+  if(!can())return;
+  var v=parseInt($('score-in').value,10);
+  if(isNaN(v)||v<120||v>180){alert('Score must be between 120 and 180.');return}
+  D.scores.push({id:Date.now(),score:v,date:$('score-date').value||TK()});
+  $('score-in').value=''; openList=true; save(); render();
+};
+window.addEventListener('beforeunload',function(){if(can()&&D.since)saveNow()});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&can()&&D.since)saveNow()});
 
-if(OWNER){
-  $('go').onclick=function(){
-    if(D.since)bank(); else D.since=Date.now();
-    save();render();
-  };
-  $('of').onclick=function(){
-    var v=prompt('Daily hour target',(TARGET()/3600).toString());
-    if(v===null)return;
-    var n=parseFloat(v); if(isNaN(n)||n<=0||n>24)return;
-    D.target=Math.round(n*3600);save();render();
-  };
-  $('test-date').onchange=function(){D.testDate=this.value;save();render()};
-  $('log').onclick=function(){
-    var v=parseInt($('score-in').value,10);
-    if(isNaN(v)||v<120||v>180){alert('Score must be between 120 and 180.');return}
-    D.scores.push({id:Date.now(),score:v,date:$('score-date').value||TK()});
-    $('score-in').value=''; openList=true; save(); render();
-  };
-  window.addEventListener('beforeunload',function(){if(D.since)saveNow()});
-  document.addEventListener('visibilitychange',function(){if(document.hidden)saveNow()});
-}else{
-  /* read-only: strip every control that writes */
-  $('viewbar').classList.remove('hide');
-  $('go').classList.add('hide');
-  $('score-form').classList.add('hide');
-  $('share').classList.add('hide');
-  $('test-date').classList.add('hide');
-  $('test-date-fixed').classList.remove('hide');
-  $('of').style.cursor='default';
-  setInterval(function(){                       // follow along live
-    pull().then(function(r){if(r){D=merge(blank(),r);render()}}).catch(function(){});
-  },45000);
-}
-
-/* ══════════ boot ══════════ */
+/* ── boot ── */
+CODE=ls(CODEKEY)||null;
+var cached=null;
+try{var raw=ls(CACHE); if(raw)cached=JSON.parse(raw)}catch(e){}
+if(cached)D=merge(blank(),cached);
+paintMode();
 render();
-load();
+flag('loading…','wait');
+
+readAll().then(function(remote){
+  if(remote&&(remote.days||remote.scores))D=merge(D,remote);
+  loaded=true;
+  ls(CACHE,JSON.stringify(D));
+  render();
+  flag(can()?('synced · '+Object.keys(D.days).length+' days on record'):'live · read only','ok');
+}).catch(function(){
+  loaded=true; render();
+  flag(cached?'offline — showing last known':'could not reach the database','bad');
+  setTimeout(function(){readAll().then(function(r){
+    if(r){D=merge(D,r);loaded=true;render();flag('synced','ok')}
+  }).catch(function(){})},15000);
+});
+
 setInterval(function(){if(D.since)tick()},1000);
-setInterval(function(){if(D.since)save()},60000);      // checkpoint a running clock
-setInterval(function(){if(OWNER&&loaded)saveNow()},300000);
+setInterval(function(){if(D.since&&can())save()},60000);
+setInterval(function(){                                  // read-only devices follow along
+  if(!can()&&loaded)readAll().then(function(r){if(r){D=merge(blank(),r);render()}}).catch(function(){});
+},45000);
 })();
 </script>
 </body>
