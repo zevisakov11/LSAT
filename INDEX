@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F0F0EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LSAT">
+<meta name="robots" content="noindex">
+<title>LSAT</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2317191D'/><circle cx='50' cy='50' r='30' fill='none' stroke='%23E8A33D' stroke-width='10' stroke-dasharray='142 47' transform='rotate(-90 50 50)'/></svg>">
+<style>
+:root{
+  --bg:#F0F0EC;--card:#fff;--ink:#17191D;--mid:#71767F;--line:#DCDDD8;
+  --hi:#E8A33D;--hi2:#B0730F;--gr:#2C7A5A;
+  --m:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:440px;margin:0 auto;padding:16px 16px 28px}
+.lab{font-family:var(--m);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
+
+.viewbar{background:var(--ink);color:#fff;font-family:var(--m);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;padding:9px 16px;text-align:center}
+
+.top{display:flex;align-items:center;gap:9px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.top input{font-family:var(--m);font-size:12px;border:1px solid var(--line);background:var(--card);
+  border-radius:4px;padding:5px 7px;color:var(--ink)}
+.top .fixed{font-family:var(--m);font-size:12px}
+.out{margin-left:auto;font-family:var(--m);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid)}
+.out b{font-size:16px;color:var(--ink)}
+
+.hero{position:relative;width:220px;height:220px;margin:26px auto 0}
+.ring{width:100%;height:100%;display:block}
+#arc{transition:stroke-dashoffset .9s linear}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.time{font-family:var(--m);font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.time.on{color:var(--hi2)}
+.time.met{color:var(--gr)}
+.of{font-family:var(--m);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);
+  border:none;background:none;padding:2px 4px;cursor:pointer}
+.of:hover{color:var(--ink)}
+.over{font-family:var(--m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gr);height:11px}
+.over.cap{color:#B3261E}
+
+.go{display:block;width:100%;margin-top:24px;font-family:var(--m);font-size:13px;letter-spacing:.18em;
+  text-transform:uppercase;padding:18px;border:none;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
+.go.stop{background:var(--hi2)}
+.go:hover{opacity:.9}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.go.small{width:auto;margin:0;padding:11px 16px;font-size:11px;letter-spacing:.12em}
+
+.cal{padding:26px 0 20px;margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ch{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;
+  font-family:var(--m);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.ch span{min-width:140px;text-align:center}
+.nav{border:none;background:none;font-size:20px;color:var(--mid);cursor:pointer;padding:0 6px;line-height:1}
+.nav:hover{color:var(--ink)}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow span{font-family:var(--m);font-size:9px;color:var(--mid);text-align:center;padding-bottom:5px}
+.day{aspect-ratio:1;border:1px solid var(--line);border-radius:5px;background:var(--card);
+  display:flex;align-items:center;justify-content:center;padding:0;position:relative;overflow:hidden;cursor:pointer}
+.day .n{font-family:var(--m);font-size:11px;color:var(--mid);position:relative;z-index:1}
+.day .f{position:absolute;left:0;right:0;bottom:0;background:rgba(232,163,61,.45)}
+.day.today{border:2px solid var(--ink)}
+.day.testday{border:2px dashed var(--gr)}
+.day.blank{border:none;background:none;cursor:default}
+.day.g{background:#2C7A5A;border-color:#215B43}
+.day.y{background:#E3C23C;border-color:#B3950F}
+.day.b{background:#9CC6E0;border-color:#6EA3C4}
+.day.r{background:#E8D3D0;border-color:#C79A93}
+.day.g .n{color:#fff;font-weight:700}
+.day.y .n,.day.b .n{color:#1A2A33;font-weight:700}
+.day.r .n{color:#A6584D}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px;
+  font-family:var(--m);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+.legend span{display:flex;align-items:center;gap:4px}
+.sw{width:9px;height:9px;border-radius:2px;display:inline-block}
+.sw.g{background:#2C7A5A}.sw.y{background:#E3C23C}.sw.b{background:#9CC6E0}.sw.r{background:#E8D3D0;border:1px solid #C79A93}
+.tot{display:flex;justify-content:space-between;gap:6px;margin-top:14px;
+  font-family:var(--m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.tot b{font-size:15px;color:var(--ink)}
+.bar{height:7px;border-radius:4px;background:#DFE0DB;overflow:hidden;margin-top:9px}
+.bar>div{height:100%;background:var(--gr);width:0;border-radius:4px;transition:width .4s ease}
+.barrow{display:flex;justify-content:space-between;margin-top:7px;font-family:var(--m);font-size:11px;color:var(--mid)}
+.barrow span:first-child{color:var(--ink);font-weight:700;font-size:13px}
+
+.score{padding-top:20px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.gap{font-family:var(--m);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gr)}
+.row{display:grid;grid-template-columns:1fr 1.2fr auto;gap:7px}
+.row input{font-family:var(--m);font-size:14px;border:1px solid var(--line);background:var(--card);
+  border-radius:5px;padding:11px 9px;width:100%;color:var(--ink)}
+.toggle{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:11px 0;
+  border:none;border-top:1px solid var(--line);background:none;cursor:pointer;font-family:var(--m)}
+.tleft{display:flex;align-items:baseline;gap:8px}
+.tleft b{font-size:23px;letter-spacing:-.02em}
+.tright{display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.chev{font-size:14px;transition:transform .2s ease;display:inline-block}
+.chev.open{transform:rotate(180deg)}
+#list.closed{display:none}
+.srow{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);
+  font-family:var(--m);font-size:12px}
+.srow .s{font-size:17px;font-weight:700;min-width:34px}
+.srow .d{color:var(--mid);flex:1}
+.srow .dl{font-size:11px}
+.up{color:var(--gr)}.dn{color:#B3261E}.fl{color:var(--mid)}
+.x{border:none;background:none;color:#B7BAC0;cursor:pointer;font-family:var(--m);font-size:14px}
+.x:hover{color:#B3261E}
+.none{font-family:var(--m);font-size:11px;color:var(--mid);text-align:center;padding:14px 0}
+
+.foot{display:flex;align-items:center;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gr);flex:none}
+.dot.bad{background:#B3261E}.dot.wait{background:#C9A227}
+.status{font-family:var(--m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.status.bad{color:#B3261E;font-weight:700}
+.share{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:5px;
+  padding:8px 13px;cursor:pointer;font-family:var(--m);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink)}
+.share:hover{border-color:var(--mid)}
+.hide{display:none !important}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#arc,.bar>div,.chev{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="viewbar hide" id="viewbar">Viewing someone's progress — read only</div>
+
+<div class="wrap">
+
+  <div class="top">
+    <span class="lab">Test day</span>
+    <input type="date" id="test-date">
+    <span class="fixed hide" id="test-date-fixed"></span>
+    <span class="out"><b id="days-out">—</b> days left</span>
+  </div>
+
+  <section class="hero">
+    <svg class="ring" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#DFE0DB" stroke-width="11"/>
+      <circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="#E8A33D" stroke-width="11"
+              stroke-linecap="round" transform="rotate(-90 100 100)"
+              stroke-dasharray="552.92" stroke-dashoffset="552.92"/>
+    </svg>
+    <div class="center">
+      <div class="time" id="time">0:00:00</div>
+      <button class="of" id="of">goal: 4 hours</button>
+      <div class="over" id="over"></div>
+    </div>
+  </section>
+
+  <button class="go" id="go">Start</button>
+
+  <section class="cal">
+    <div class="ch"><button class="nav" id="prev">‹</button><span id="month">—</span><button class="nav" id="next">›</button></div>
+    <div class="dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i class="sw g"></i>4h+</span><span><i class="sw y"></i>2.5h+</span>
+      <span><i class="sw b"></i>under 2.5h</span><span><i class="sw r"></i>missed</span>
+    </div>
+    <div class="tot"><span><b id="streak">0</b> day streak</span><span><b id="pct">0.0%</b> of 1264 hours</span></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="barrow"><span id="all">0h 0m 0s</span><span id="remain">1264h 0m to go</span></div>
+  </section>
+
+  <section class="score">
+    <div class="sh"><span class="lab">Practice test</span><span class="gap" id="gap">180 goal</span></div>
+    <div class="row" id="score-form">
+      <input type="number" id="score-in" min="120" max="180" placeholder="Score">
+      <input type="date" id="score-date">
+      <button class="go small" id="log">Log</button>
+    </div>
+    <button class="toggle" id="toggle">
+      <span class="tleft"><b id="latest">—</b><span class="dl" id="latest-dl"></span></span>
+      <span class="tright"><span id="count">no tests logged</span><span class="chev" id="chev">⌄</span></span>
+    </button>
+    <div id="list" class="closed"></div>
+  </section>
+
+  <footer class="foot">
+    <span class="dot" id="dot"></span>
+    <span class="status" id="status">connecting…</span>
+    <button class="share" id="share">Share link</button>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════ config ══════════ */
+var SUPA='https://wtetwfzcmbzwsxavikpi.supabase.co';
+var ANON='sb_publishable_JRPvcd2QmM88SpjjTACPlA_IoLVYWtA';
+var GOAL=1264*3600, CAP=10*3600, C=552.92;
+
+/* ══════════ identity from the URL ══════════
+   #id          → view only
+   #id.writekey → owner. The hash never leaves the browser. */
+var ID=null, WKEY=null, OWNER=false;
+
+function rand(n){
+  var abc='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', o='';
+  var a=new Uint8Array(n);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+  else for(var j=0;j<n;j++)a[j]=Math.floor(Math.random()*256);
+  for(var i=0;i<n;i++)o+=abc.charAt(a[i]%abc.length);
+  return o;
+}
+(function identity(){
+  var h=(location.hash||'').replace(/^#/,'');
+  if(h){
+    var p=h.split('.');
+    if(/^[a-zA-Z0-9]{8,40}$/.test(p[0])){
+      ID=p[0]; WKEY=p[1]||null; OWNER=!!WKEY; return;
+    }
+  }
+  ID=rand(14); WKEY=rand(28); OWNER=true;
+  try{history.replaceState(null,'','#'+ID+'.'+WKEY)}catch(e){location.hash=ID+'.'+WKEY}
+})();
+
+/* ══════════ state ══════════ */
+function blank(){return {days:{},scores:[],testDate:'2027-06-07',target:4*3600,since:null,rev:0}}
+var D=blank(), view=new Date(); view.setDate(1);
+var openList=false, edited={}, loaded=false;
+var $=function(i){return document.getElementById(i)};
+
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addD(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+function TK(){return iso(new Date())}
+function hms(s){return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function hm(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'h ':'')+m+'m'}
+function hms2(s){return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+Math.floor(s%60)+'s'}
+function TARGET(){return D.target||4*3600}
+function run(){return D.since?Math.max(0,Math.floor((Date.now()-D.since)/1000)):0}
+function sec(k){return (D.days[k]||0)+(k===TK()?run():0)}
+function total(){var t=run();for(var k in D.days)t+=D.days[k];return t}
+
+/* ══════════ merge: additive, never destructive ══════════ */
+function merge(a,b){
+  if(!a)return b?merge(blank(),b):blank();
+  if(!b)return a;
+  var hi=(b.rev||0)>(a.rev||0)?b:a;
+  var out=blank();
+  out.days=Object.assign({},a.days||{});
+  var bd=b.days||{};
+  for(var k in bd){
+    if(edited[k])continue;                    // deliberate local correction wins
+    out.days[k]=Math.max(out.days[k]||0,bd[k]||0);
+  }
+  var seen={},list=[];
+  (a.scores||[]).concat(b.scores||[]).forEach(function(s){
+    if(s&&s.id!=null&&!seen[s.id]){seen[s.id]=1;list.push(s)}
+  });
+  out.scores=list;
+  out.testDate=hi.testDate||a.testDate||b.testDate;
+  out.target=hi.target||a.target||b.target;
+  out.since=a.since!==undefined&&a.since!==null?a.since:b.since;
+  out.rev=Math.max(a.rev||0,b.rev||0);
+  return out;
+}
+
+/* ══════════ local cache (instant, offline) ══════════ */
+var LK='lsat_cache_'+ID, mem={};
+function lput(v){try{localStorage.setItem(LK,v)}catch(e){mem[LK]=v}}
+function lget(){try{var v=localStorage.getItem(LK);return v!=null?v:(mem[LK]||null)}catch(e){return mem[LK]||null}}
+
+/* ══════════ remote (Supabase) ══════════ */
+function rpc(fn,body,ms){
+  var ctl=window.AbortController?new AbortController():null;
+  var t=setTimeout(function(){ctl&&ctl.abort()},ms||9000);
+  return fetch(SUPA+'/rest/v1/rpc/'+fn,{
+    method:'POST',
+    headers:{'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json'},
+    body:JSON.stringify(body),
+    signal:ctl?ctl.signal:undefined
+  }).then(function(r){
+    clearTimeout(t);
+    if(!r.ok)return r.text().then(function(x){throw new Error(r.status+' '+x)});
+    return r.json();
+  });
+}
+function pull(){return rpc('lsat_get',{p_id:ID}).then(function(j){return j||null})}
+function push(data){return rpc('lsat_save',{p_id:ID,p_key:WKEY,p_data:data}).then(function(ok){
+  if(ok===false)throw new Error('write key rejected');
+  return true;
+})}
+
+/* ══════════ saving ══════════ */
+var deb=null, busy=false, again=false, retryT=null;
+
+function save(){
+  if(!OWNER||!loaded)return;
+  D.rev=(D.rev||0)+1;
+  lput(JSON.stringify(D));                    // local first: instant and always works
+  flag('saving…','wait');
+  clearTimeout(deb);
+  deb=setTimeout(function(){sync(0)},700);
+}
+function saveNow(){if(OWNER&&loaded){lput(JSON.stringify(D));clearTimeout(deb);sync(0)}}
+
+function sync(n){
+  if(busy){again=true;return}
+  busy=true;
+  pull().then(function(remote){
+    D=merge(D,remote);                        // fold in anything the other device added
+    return push(D);
+  }).then(function(){
+    busy=false;
+    flag('saved '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),'ok');
+    if(again){again=false;sync(0)}
+  }).catch(function(){
+    busy=false;
+    if(n<4){setTimeout(function(){sync(n+1)},600*Math.pow(2,n));return}
+    flag('offline — saved on this device','wait');
+    clearTimeout(retryT);
+    retryT=setTimeout(function(){sync(0)},20000);   // keeps trying forever
+  });
+}
+
+function flag(t,kind){
+  var e=$('status'),d=$('dot');
+  e.textContent=t;
+  e.className='status'+(kind==='bad'?' bad':'');
+  d.className='dot'+(kind==='bad'?' bad':kind==='wait'?' wait':'');
+}
+
+/* ══════════ load ══════════ */
+function load(){
+  var cached=null;
+  try{var raw=lget(); if(raw)cached=JSON.parse(raw)}catch(e){}
+  if(cached)D=merge(blank(),cached);
+  render();
+
+  return pull().then(function(remote){
+    if(remote&&(remote.days||remote.scores))D=merge(D,remote);
+    loaded=true;
+    lput(JSON.stringify(D));
+    render();
+    flag(OWNER?'synced · '+Object.keys(D.days).length+' days on record':'live · read only','ok');
+  }).catch(function(){
+    loaded=true;
+    render();
+    flag(cached?'offline — showing this device':'could not reach the database','bad');
+    setTimeout(function(){pull().then(function(r){
+      if(r){D=merge(D,r);render();flag('synced','ok')}
+    }).catch(function(){})},15000);
+  });
+}
+
+/* ══════════ clock ══════════ */
+function bank(){
+  if(!D.since)return;
+  var k=iso(new Date(D.since));
+  D.days[k]=Math.min((D.days[k]||0)+run(),CAP);
+  D.since=null;
+}
+
+function streak(){
+  var c=new Date();
+  if(!sec(iso(c)))c=addD(c,-1);
+  var n=0;
+  while(sec(iso(c))){n++;c=addD(c,-1)}
+  return n;
+}
+
+function updateTotal(){
+  var t=total();
+  $('all').textContent=hms2(t);
+  $('pct').textContent=(t/GOAL*100).toFixed(1)+'%';
+  $('fill').style.width=Math.min(t/GOAL*100,100).toFixed(2)+'%';
+  $('remain').textContent=t>=GOAL?'goal reached':hm(GOAL-t)+' to go';
+}
+
+function tick(){
+  var s=sec(TK());
+  if(s>=CAP&&D.since){bank();save();s=sec(TK())}
+
+  $('time').textContent=hms(s);
+  $('time').className='time'+(D.since?' on':'')+(s>=TARGET()?' met':'');
+  $('arc').setAttribute('stroke-dashoffset',C*(1-Math.min(s/TARGET(),1)));
+  $('arc').setAttribute('stroke',s>=TARGET()?'#2C7A5A':'#E8A33D');
+  $('of').textContent='goal: '+(TARGET()/3600).toFixed(1).replace(/\.0$/,'')+' hours';
+
+  var o=$('over');
+  if(s>=CAP){o.textContent='10h cap reached';o.className='over cap'}
+  else if(s>TARGET()){o.textContent=hm(s-TARGET())+' past goal';o.className='over'}
+  else{o.textContent='';o.className='over'}
+
+  if(OWNER){
+    var capped=s>=CAP;
+    $('go').disabled=capped;
+    $('go').textContent=capped?'Done for today':(D.since?'Stop':'Start');
+    $('go').className='go'+(D.since?' stop':'');
+  }
+  updateTotal();
+}
+
+/* ══════════ render ══════════ */
+function render(){
+  tick();
+
+  if(OWNER)$('test-date').value=D.testDate;
+  else $('test-date-fixed').textContent=pd(D.testDate).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  $('days-out').textContent=Math.max(0,Math.ceil((pd(D.testDate)-new Date().setHours(0,0,0,0))/864e5));
+
+  $('month').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  var g=$('grid');g.innerHTML='';
+  var lead=(new Date(view.getFullYear(),view.getMonth(),1).getDay()+6)%7;
+  var dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  var keys=Object.keys(D.days).sort();
+  var begin=keys.length?keys[0]:TK();
+  var i,b;
+  for(i=0;i<lead;i++){b=document.createElement('div');b.className='day blank';g.appendChild(b)}
+  for(i=1;i<=dim;i++){
+    var k=iso(new Date(view.getFullYear(),view.getMonth(),i)), s=sec(k);
+    var el=document.createElement(OWNER?'button':'div');
+    var cls='day';
+    if(k<TK()&&k>=begin)cls+=s>=TARGET()?' g':s>=2.5*3600?' y':s>0?' b':' r';
+    if(k===TK())cls+=' today';
+    if(k===D.testDate)cls+=' testday';
+    el.className=cls;
+    el.innerHTML=(k===TK()&&s>0?'<span class="f" style="height:'+(Math.min(s/TARGET(),1)*100).toFixed(0)+'%"></span>':'')
+                 +'<span class="n">'+i+'</span>';
+    el.title=k+' — '+(s?hm(s):'nothing logged');
+    if(OWNER)el.onclick=(function(key){return function(){edit(key)}})(k);
+    g.appendChild(el);
+  }
+  $('streak').textContent=streak();
+
+  var sorted=(D.scores||[]).slice().sort(function(a,b){return a.date<b.date?-1:1});
+  var best=sorted.length?Math.max.apply(null,sorted.map(function(x){return x.score})):null;
+  $('gap').textContent=best?(180-best)+' points to 180':'180 goal';
+  if(OWNER&&!$('score-date').value)$('score-date').value=TK();
+
+  var last=sorted[sorted.length-1], prev=sorted[sorted.length-2];
+  $('latest').textContent=last?last.score:'—';
+  var d0=last&&prev?last.score-prev.score:null;
+  $('latest-dl').textContent=d0===null?(last?'first test':''):(d0>0?'+'+d0:d0)+' from last';
+  $('latest-dl').className='dl '+(d0>0?'up':d0<0?'dn':'fl');
+  $('count').textContent=sorted.length?sorted.length+(sorted.length===1?' test':' tests'):'no tests logged';
+
+  var L=$('list');
+  L.innerHTML='';
+  L.className=openList?'':'closed';
+  $('chev').className='chev'+(openList?' open':'');
+  if(!sorted.length){L.innerHTML='<div class="none">'+(OWNER?'One full test a week.':'No tests logged yet.')+'</div>';return}
+
+  sorted.slice().reverse().forEach(function(s,idx){
+    var p=sorted[sorted.length-2-idx], dl=p?s.score-p.score:null;
+    var r=document.createElement('div');r.className='srow';
+    r.innerHTML='<span class="s"></span><span class="d"></span><span class="dl"></span>'+(OWNER?'<button class="x">×</button>':'');
+    r.children[0].textContent=s.score;
+    r.children[1].textContent=pd(s.date).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    r.children[2].textContent=dl===null?'':(dl>0?'+'+dl:dl);
+    r.children[2].className='dl '+(dl>0?'up':dl<0?'dn':'fl');
+    if(OWNER)r.children[3].onclick=function(){
+      if(!confirm('Delete the '+s.score+' from '+s.date+'?'))return;
+      D.scores=D.scores.filter(function(x){return x.id!==s.id});save();render();
+    };
+    L.appendChild(r);
+  });
+}
+
+function edit(k){
+  var cur=((D.days[k]||0)/3600).toFixed(2).replace(/\.?0+$/,'');
+  var v=prompt('Hours on '+k+'   (0 to clear, 10 max)',cur||'0');
+  if(v===null)return;
+  var n=parseFloat(v); if(isNaN(n)||n<0)return;
+  n=Math.min(n,10); edited[k]=1;
+  if(n===0)delete D.days[k]; else D.days[k]=Math.round(n*3600);
+  save();render();
+}
+
+/* ══════════ events ══════════ */
+$('toggle').onclick=function(){openList=!openList;render()};
+$('prev').onclick=function(){view.setMonth(view.getMonth()-1);render()};
+$('next').onclick=function(){view.setMonth(view.getMonth()+1);render()};
+
+$('share').onclick=function(){
+  var link=location.origin+location.pathname+'#'+ID;   // id only — no write key
+  function done(){$('share').textContent='Copied';setTimeout(function(){$('share').textContent='Share link'},2000)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done,function(){prompt('View-only link:',link)});
+  }else prompt('View-only link:',link);
+};
+
+if(OWNER){
+  $('go').onclick=function(){
+    if(D.since)bank(); else D.since=Date.now();
+    save();render();
+  };
+  $('of').onclick=function(){
+    var v=prompt('Daily hour target',(TARGET()/3600).toString());
+    if(v===null)return;
+    var n=parseFloat(v); if(isNaN(n)||n<=0||n>24)return;
+    D.target=Math.round(n*3600);save();render();
+  };
+  $('test-date').onchange=function(){D.testDate=this.value;save();render()};
+  $('log').onclick=function(){
+    var v=parseInt($('score-in').value,10);
+    if(isNaN(v)||v<120||v>180){alert('Score must be between 120 and 180.');return}
+    D.scores.push({id:Date.now(),score:v,date:$('score-date').value||TK()});
+    $('score-in').value=''; openList=true; save(); render();
+  };
+  window.addEventListener('beforeunload',function(){if(D.since)saveNow()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)saveNow()});
+}else{
+  /* read-only: strip every control that writes */
+  $('viewbar').classList.remove('hide');
+  $('go').classList.add('hide');
+  $('score-form').classList.add('hide');
+  $('share').classList.add('hide');
+  $('test-date').classList.add('hide');
+  $('test-date-fixed').classList.remove('hide');
+  $('of').style.cursor='default';
+  setInterval(function(){                       // follow along live
+    pull().then(function(r){if(r){D=merge(blank(),r);render()}}).catch(function(){});
+  },45000);
+}
+
+/* ══════════ boot ══════════ */
+render();
+load();
+setInterval(function(){if(D.since)tick()},1000);
+setInterval(function(){if(D.since)save()},60000);      // checkpoint a running clock
+setInterval(function(){if(OWNER&&loaded)saveNow()},300000);
+})();
+</script>
+</body>
+</html>
