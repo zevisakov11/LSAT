@@ -25,6 +25,10 @@ body{background:var(--bg);color:var(--ink);
 .hide{display:none !important}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
+.streakbar{display:flex;align-items:baseline;gap:7px;padding-bottom:12px}
+.streakbar .fire{font-size:19px;line-height:1}
+.streakbar b{font-size:27px;letter-spacing:-.03em;font-family:var(--m)}
+.streakbar .sl{font-family:var(--m);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid)}
 .top{display:flex;align-items:center;gap:9px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .top input{font-family:var(--m);font-size:12px;border:1px solid var(--line);background:var(--card);
   border-radius:4px;padding:5px 7px;color:var(--ink)}
@@ -73,8 +77,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dow span{font-family:var(--m);font-size:9px;color:var(--mid);text-align:center;padding-bottom:5px}
 .day{aspect-ratio:1;border:1px solid var(--line);border-radius:5px;background:var(--card);
-  display:flex;align-items:center;justify-content:center;padding:0;position:relative;overflow:hidden}
-.day .n{font-family:var(--m);font-size:11px;color:var(--mid);position:relative;z-index:1}
+  display:flex;align-items:center;justify-content:center;padding:0;position:relative;overflow:hidden;cursor:default}
+.day{flex-direction:column;gap:0}
+.day .n{font-family:var(--m);font-size:11px;color:var(--mid);position:relative;z-index:1;line-height:1.15}
+.day .hh{font-family:var(--m);font-size:8.5px;font-weight:700;color:var(--hi2);position:relative;z-index:1;line-height:1.1}
+.day.g .hh{color:rgba(255,255,255,.92)}
+.day.y .hh,.day.b .hh{color:#1A2A33}
 .day .f{position:absolute;left:0;right:0;bottom:0;background:rgba(232,163,61,.45)}
 .day.today{border:2px solid var(--ink)}
 .day.testday{border:2px dashed var(--gr)}
@@ -98,6 +106,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .bar>div{height:100%;background:var(--gr);width:0;border-radius:4px;transition:width .4s ease}
 .barrow{display:flex;justify-content:space-between;margin-top:7px;font-family:var(--m);font-size:11px;color:var(--mid)}
 .barrow span:first-child{color:var(--ink);font-weight:700;font-size:13px}
+
+.stats{margin-top:16px;padding-top:4px}
+.srow{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;
+  border-bottom:1px solid var(--line)}
+.srow.last{border-bottom:none}
+.srow span{font-family:var(--m);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--mid)}
+.srow b{font-family:var(--m);font-size:17px;letter-spacing:-.01em}
+.srow.last b{color:var(--gr)}
+.subs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;
+  padding-top:14px;border-top:1px solid var(--line)}
+.subs div{display:flex;flex-direction:column;gap:3px}
+.subs b{font-family:var(--m);font-size:14px;letter-spacing:-.01em}
+.subs span{font-family:var(--m);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+@media(max-width:400px){.subs{grid-template-columns:repeat(2,1fr);row-gap:14px}}
 
 .score{padding-top:20px}
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
@@ -138,11 +160,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 
 <div class="wrap">
 
+  <div class="streakbar">
+    <span class="fire">🔥</span>
+    <b id="streak">0</b>
+    <span class="sl">day streak</span>
+    <span class="out"><b id="days-out">—</b> days left</span>
+  </div>
   <div class="top">
     <span class="lab">Test day</span>
     <input type="date" id="test-date" class="hide">
     <span class="fixed" id="test-date-fixed">—</span>
-    <span class="out"><b id="days-out">—</b> days left</span>
   </div>
 
   <section class="hero">
@@ -179,9 +206,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
       <span><i class="sw g"></i>4h+</span><span><i class="sw y"></i>2.5h+</span>
       <span><i class="sw b"></i>under 2.5h</span><span><i class="sw r"></i>missed</span>
     </div>
-    <div class="tot"><span><b id="streak">0</b> day streak</span><span><b id="pct">0.0%</b> of 1264 hours</span></div>
-    <div class="bar"><div id="fill"></div></div>
-    <div class="barrow"><span id="all">0h 0m 0s</span><span id="remain">1264h 0m to go</span></div>
+    <div class="stats">
+      <div class="srow"><span>Total studied</span><b id="all">0h 0m</b></div>
+      <div class="srow"><span>Goal</span><b>1000h</b></div>
+      <div class="srow last"><span>Still to go</span><b id="remain">1264h</b></div>
+    </div>
+    <div class="subs">
+      <div><b id="s-today">0h 0m</b><span>today</span></div>
+      <div><b id="s-week">0h 0m</b><span>this week</span></div>
+      <div><b id="s-month">0h 0m</b><span>this month</span></div>
+      <div><b id="s-avg">0h 0m</b><span>avg / day</span></div>
+    </div>
   </section>
 
   <section class="score">
@@ -202,6 +237,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
     <span class="dot" id="dot"></span>
     <span class="status" id="status">loading…</span>
     <button class="fbtn hide" id="lock">Lock</button>
+    <span class="ver">v13</span>
   </footer>
 
 </div>
@@ -212,13 +248,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 
 var SUPA='https://wtetwfzcmbzwsxavikpi.supabase.co';
 var ANON='sb_publishable_JRPvcd2QmM88SpjjTACPlA_IoLVYWtA';
-var GOAL=1264*3600, CAP=10*3600, C=552.92, CODEKEY='lsat_code', CACHE='lsat_cache';
+var GOAL=1000*3600, CAP=10*3600, C=552.92, CODEKEY='lsat_code', CACHE='lsat_cache';
 
 var $=function(i){return document.getElementById(i)};
 var CODE=null;                    // set once unlocked
+var ME=null;                      // this device's id
 var loaded=false, openList=false, edited={};
 
-function blank(){return {days:{},scores:[],testDate:'2027-06-07',target:4*3600,since:null,rev:0}}
+function blank(){return {days:{},scores:[],testDate:'2027-04-08',target:4*3600,since:null,runBy:null,rev:0}}
 var D=blank(), view=new Date(); view.setDate(1);
 function can(){return !!CODE}
 
@@ -228,6 +265,11 @@ function addD(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x
 function TK(){return iso(new Date())}
 function hms(s){return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function hm(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'h ':'')+m+'m'}
+function compact(s){                       // fits a calendar square: 4h · 3h30 · 45m
+  var h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+  if(!h)return m+'m';
+  return m?h+'h'+String(m).padStart(2,'0'):h+'h';
+}
 function hms2(s){return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+Math.floor(s%60)+'s'}
 function TARGET(){return D.target||4*3600}
 function run(){return D.since?Math.max(0,Math.floor((Date.now()-D.since)/1000)):0}
@@ -239,16 +281,16 @@ function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function merge(a,b){
   if(!a)return b?merge(blank(),b):blank();
   if(!b)return a;
-  var hi=(b.rev||0)>(a.rev||0)?b:a, out=blank();
-  out.days=Object.assign({},a.days||{});
-  var bd=b.days||{};
-  for(var k in bd){ if(edited[k])continue; out.days[k]=Math.max(out.days[k]||0,bd[k]||0) }
+  var hi=(b.rev||0)>=(a.rev||0)?b:a, lo=(hi===b?a:b), out=blank();
+  // newest revision wins per day (so a corrected-down day sticks); keeps days only one side knows about
+  out.days=Object.assign({},lo.days||{},hi.days||{});
   var seen={},arr=[];
   (a.scores||[]).concat(b.scores||[]).forEach(function(s){ if(s&&s.id!=null&&!seen[s.id]){seen[s.id]=1;arr.push(s)} });
   out.scores=arr;
   out.testDate=hi.testDate||a.testDate||b.testDate;
   out.target=hi.target||a.target||b.target;
-  out.since=(a.since!==undefined&&a.since!==null)?a.since:b.since;
+  out.since=hi.since||null;                       // newest revision owns the run state
+  out.runBy=hi.runBy||null;
   out.rev=Math.max(a.rev||0,b.rev||0);
   return out;
 }
@@ -274,16 +316,17 @@ var readAll=function(){return rpc('tracker_read')};
 var writeAll=function(){return rpc('tracker_write',{p_code:CODE,p_data:D})};
 var checkCode=function(c){return rpc('tracker_check',{p_code:c})};
 
-var deb=null,busy=false,again=false,retryT=null;
+var deb=null,busy=false,again=false,retryT=null,pending=false;
 function save(){
   if(!can()||!loaded)return;
   D.rev=(D.rev||0)+1;
   ls(CACHE,JSON.stringify(D));
   flag('saving…','wait');
+  pending=true;
   clearTimeout(deb);
-  deb=setTimeout(function(){sync(0)},700);
+  deb=setTimeout(function(){pending=false;sync(0)},700);
 }
-function saveNow(){if(can()&&loaded){ls(CACHE,JSON.stringify(D));clearTimeout(deb);sync(0)}}
+function saveNow(){if(can()&&loaded){ls(CACHE,JSON.stringify(D));clearTimeout(deb);pending=false;sync(0)}}
 function sync(n){
   if(busy){again=true;return}
   busy=true;
@@ -317,6 +360,14 @@ function bank(){
   D.days[k]=Math.min((D.days[k]||0)+run(),CAP);
   D.since=null;
 }
+function checkpoint(){                 // bank what has elapsed, keep running
+  if(!D.since||!can())return;
+  if(D.runBy!==ME)return;            // only the device that started it refreshes the session
+  var k=iso(new Date(D.since));
+  D.days[k]=Math.min((D.days[k]||0)+run(),CAP);
+  D.since=Date.now();
+  save();
+}
 function streak(){
   var c=new Date();
   if(!sec(iso(c)))c=addD(c,-1);
@@ -326,10 +377,25 @@ function streak(){
 }
 function updateTotal(){
   var t=total();
-  $('all').textContent=hms2(t);
-  $('pct').textContent=(t/GOAL*100).toFixed(1)+'%';
-  $('fill').style.width=Math.min(t/GOAL*100,100).toFixed(2)+'%';
-  $('remain').textContent=t>=GOAL?'goal reached':hm(GOAL-t)+' to go';
+  $('all').textContent=hm(t);
+  $('remain').textContent=t>=GOAL?'done':hm(Math.max(GOAL-t,0));
+
+  var now=new Date(), i, k;
+  $('s-today').textContent=hm(sec(TK()));
+
+  var wk=0, mondayBack=(now.getDay()+6)%7;              // week starts Monday
+  for(i=0;i<=mondayBack;i++)wk+=sec(iso(addD(now,-i)));
+  $('s-week').textContent=hm(wk);
+
+  var mo=0, ym=iso(now).slice(0,7);
+  for(k in D.days)if(k.slice(0,7)===ym)mo+=D.days[k];
+  if(iso(now).slice(0,7)===ym)mo+=run();
+  $('s-month').textContent=hm(mo);
+
+  var active=0;
+  for(k in D.days)if(D.days[k]>0)active++;
+  if(!D.days[TK()]&&run()>0)active++;
+  $('s-avg').textContent=active?hm(Math.round(t/active)):'0m';
 }
 function tick(){
   var s=sec(TK());
@@ -349,6 +415,7 @@ function tick(){
     $('go').textContent=capped?'Done for today':(D.since?'Stop':'Start');
     $('go').className='go'+(D.since?' stop':'');
   }
+  $('streak').textContent=streak();   // ticks up the moment you press Start
   updateTotal();
 }
 
@@ -377,16 +444,16 @@ function render(){
   for(i=0;i<lead;i++){b=document.createElement('div');b.className='day blank';g.appendChild(b)}
   for(i=1;i<=dim;i++){
     var k=iso(new Date(view.getFullYear(),view.getMonth(),i)), s=sec(k);
-    var el=document.createElement(can()?'button':'div'), cls='day';
+    var el=document.createElement('div'), cls='day';
     if(k<TK()&&k>=begin)cls+=s>=TARGET()?' g':s>=2.5*3600?' y':s>0?' b':' r';
     if(k===TK())cls+=' today';
     if(k===D.testDate)cls+=' testday';
     el.className=cls;
-    if(can())el.style.cursor='pointer';
     el.innerHTML=(k===TK()&&s>0?'<span class="f" style="height:'+(Math.min(s/TARGET(),1)*100).toFixed(0)+'%"></span>':'')
-                 +'<span class="n">'+i+'</span>';
-    el.title=k+' — '+(s?hm(s):'nothing logged');
-    if(can())el.onclick=(function(key){return function(){edit(key)}})(k);
+                 +'<span class="n">'+i+'</span>'
+                 +(s>0?'<span class="hh">'+compact(s)+'</span>':'');
+    el.title=pd(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})
+             +' — '+(s?hm(s):'nothing logged');
     g.appendChild(el);
   }
   $('streak').textContent=streak();
@@ -424,17 +491,6 @@ function render(){
   });
 }
 
-function edit(k){
-  if(!can())return;
-  var cur=((D.days[k]||0)/3600).toFixed(2).replace(/\.?0+$/,'');
-  var v=prompt('Hours on '+k+'   (0 to clear, 10 max)',cur||'0');
-  if(v===null)return;
-  var n=parseFloat(v); if(isNaN(n)||n<0)return;
-  n=Math.min(n,10); edited[k]=1;
-  if(n===0)delete D.days[k]; else D.days[k]=Math.round(n*3600);
-  save();render();
-}
-
 /* ── code entry ── */
 function pinMsg(t,ok){var m=$('pin-msg');m.textContent=t;m.className='m'+(ok?' ok':'')}
 function unlock(code){
@@ -463,7 +519,14 @@ $('lock').onclick=function(){
 $('toggle').onclick=function(){openList=!openList;render()};
 $('prev').onclick=function(){view.setMonth(view.getMonth()-1);render()};
 $('next').onclick=function(){view.setMonth(view.getMonth()+1);render()};
-$('go').onclick=function(){if(!can())return;if(D.since)bank();else D.since=Date.now();save();render()};
+$('go').onclick=function(){
+  if(!can())return;
+  if(D.since){bank();D.runBy=null}
+  else{D.since=Date.now();D.runBy=ME}
+  D.rev=(D.rev||0)+1;
+  flag('saving…','wait');
+  saveNow();render();                 // stop must hit the server now, not in 700ms
+};
 $('of').onclick=function(){
   if(!can())return;
   var v=prompt('Daily hour target',(TARGET()/3600).toString());
@@ -484,9 +547,11 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&can(
 
 /* ── boot ── */
 CODE=ls(CODEKEY)||null;
+ME=ls('lsat_dev')||null;
+if(!ME){ME=Math.random().toString(36).slice(2,10);ls('lsat_dev',ME)}
 var cached=null;
 try{var raw=ls(CACHE); if(raw)cached=JSON.parse(raw)}catch(e){}
-if(cached)D=merge(blank(),cached);
+if(cached){D=merge(blank(),cached);D.since=cached.since||null;D.runBy=cached.runBy||null}
 paintMode();
 render();
 flag('loading…','wait');
@@ -505,11 +570,25 @@ readAll().then(function(remote){
   }).catch(function(){})},15000);
 });
 
-setInterval(function(){if(D.since)tick()},1000);
-setInterval(function(){if(D.since&&can())save()},60000);
-setInterval(function(){                                  // read-only devices follow along
-  if(!can()&&loaded)readAll().then(function(r){if(r){D=merge(blank(),r);render()}}).catch(function(){});
-},45000);
+setInterval(function(){if(D.since)tick();},1000);
+setInterval(function(){if(D.since&&can())checkpoint()},60000);
+var lastDay=TK();
+setInterval(function(){                                  // midnight rollover
+  if(TK()===lastDay)return;
+  lastDay=TK();
+  if(D.since&&can())checkpoint();                        // split the session at the date line
+  render();
+},10000);
+setInterval(function(){                                  // every device follows along
+  if(!loaded||busy||pending)return;                      // don't race a local write
+  readAll().then(function(r){
+    if(!r)return;
+    var wasRunning=!!D.since;
+    D=merge(D,r);                                        // newest revision wins
+    if(wasRunning&&!D.since)flag('stopped on another device','ok');
+    render();
+  }).catch(function(){});
+},5000);
 })();
 </script>
 </body>
